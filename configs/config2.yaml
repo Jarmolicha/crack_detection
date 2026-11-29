@@ -1,0 +1,47 @@
+# === KONFIGURACJA 2: UAV-CrackX (zdjęcia z drona, skala X16) ===
+# Zbiór: UAV-CrackX (zdjęcia pęknięć z UAV/drona)
+# Zmiana względem konfiguracji 1: INNY ZBIÓR DANYCH (nie rozdzielczość!).
+# Zdjęcia z drona mają niższą rozdzielczość, więcej kontekstu otoczenia,
+# cienie, różne kąty ujęcia i mniej szczegółów niż DeepCrack.
+# Hipoteza: niższe metryki na "czystym" teście, ale lepsza generalizacja
+# w warunkach rzeczywistych (dron). To potwierdza tezę, że jakość danych
+# jest ważniejsza niż wybór architektury.
+
+seed: 42
+
+# argumenty CrackDataModule (crackseg/datamodule.py)
+data:
+  manifest: manifests/manifest_uavcrackx.csv
+  data_dir: data/raw/uavcrackx
+  batch_size: 8
+  num_workers: 0
+  crop: 384
+
+# argumenty CrackSegModel (crackseg/model.py)
+model:
+  arch: Unet          # nadpisywane przy uruchamianiu dla każdej architektury
+  encoder: resnet34
+  lr: 3.0e-4
+
+# argumenty L.Trainer - przekazywane bezpośrednio przez **
+trainer:
+  max_epochs: 30
+  accelerator: auto
+  devices: 1
+  precision: 32
+  log_every_n_steps: 10
+  default_root_dir: outputs
+
+# czytane w train.py przy budowaniu ModelCheckpoint / EarlyStopping
+callbacks:
+  monitor: val/dice
+  mode: max
+  patience: 7
+  save_top_k: 1
+
+# czytane w train.py przy budowaniu MLFlowLogger
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experiment_name: crackseg
+  run_name: config2_uavcrackx_unet_r34_crop384
+  log_model: false

@@ -1,0 +1,13 @@
+# mamy tutaj crack detection
+# mamy wytrenować trzy architektury uczenia maszynowego na tych uszkodzeniach
+# źródło danych podać
+# dwa eksperymenty na każdej z trzech architektur
+# mamy porównać modele
+# konfiguracja 1 wspólna - trenujemy trzy modele w tych samych warunkach, seed, hiperparamtry, augmentacja, ten sam podział danych, bo chemy porównać dobór sieci a nie parametrów
+# konfiguracja 2 - jedna zmiana, ale wspólna dla wszystkich, np. zmienić rozdzielczośc wejścia, rozmiar sieci, augmentacja itp
+# przed treningami zapisujemy tezę, np zmneijszając to i to przyspiszymy trening itp.
+# nie musi być cały zbiór danych do treningu, jak część to mówimy ile i dlaczego
+# prezentacja - jaki poroblem, jaki zbiór danych, jaka metoda, źródło danych, opis danych, jakie architektury, jaka konfiguracja, jakie zmiany
+# porównanie, obraz, maska, predykcja - wybrac te przykłady, w których modlee się mylą.
+# która konfiguracja najlepsza
+# co nie zadziałało i dlaczego
