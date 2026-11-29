@@ -99,23 +99,39 @@ python -m crackseg.create_manifest
 **Config 1 — DeepCrack (zdjęcia z bliska):**
 ```powershell
 $env:PYTHONPATH='src'
-python -m crackseg.train --config configs/base.yaml --arch Unet
-python -m crackseg.train --config configs/base.yaml --arch FPN
-python -m crackseg.train --config configs/base.yaml --arch DeepLabV3+
+python -m crackseg.train configs/base.yaml --arch Unet
+python -m crackseg.train configs/base.yaml --arch FPN
+python -m crackseg.train configs/base.yaml --arch DeepLabV3+
 ```
 
 **Config 2 — UAV-CrackX (zdjęcia z drona):**
 ```powershell
 $env:PYTHONPATH='src'
-python -m crackseg.train --config configs/config2.yaml --arch Unet
-python -m crackseg.train --config configs/config2.yaml --arch FPN
-python -m crackseg.train --config configs/config2.yaml --arch DeepLabV3+
+python -m crackseg.train configs/config2.yaml --arch Unet
+python -m crackseg.train configs/config2.yaml --arch FPN
+python -m crackseg.train configs/config2.yaml --arch DeepLabV3+
 ```
 
 ### Wszystkie 6 eksperymentów naraz
 ```powershell
 python -m crackseg.train --run-all
 ```
+
+## Wyniki: jak je zebrać i wrzucić na repo
+
+`outputs/`, `logs/`, `mlflow.db` i `*.ckpt` są w `.gitignore`, więc same nie trafią na repo. Po swoim treningu (z głównego folderu projektu):
+
+```powershell
+$env:PYTHONPATH='src'
+# 1. metryki z MLflow -> results/<zbiór>_<arch>.json (małe pliki, do commita)
+python -m crackseg.export_results
+# 2. najgorsze przykłady: obraz | maska | predykcja -> results/figures/, dice per obraz -> results/per_image/
+python -m crackseg.predict_figures configs/base.yaml --ckpt <ścieżka z pola best_ckpt w results/*.json>
+```
+
+Do gita dodajemy tylko `results/` (JSON, CSV, PNG). Checkpointy `.ckpt` (ok. 100 MB) wymieniamy poza gitem, np. przez wspólny dysk.
+Każda kombinacja zbiór × architektura ma osobne pliki, więc przy pushach od kilku osób nie ma konfliktów.
+Uwaga: `run_name` w configach zawiera "unet", ale to tylko etykieta w MLflow. Faktyczna architektura jest w parametrze `arch` i w nazwie pliku w `results/`.
 
 ## Co zapisać do prezentacji (po swoim treningu)
 

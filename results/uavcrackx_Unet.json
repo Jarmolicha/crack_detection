@@ -1,0 +1,17 @@
+{
+  "dataset": "uavcrackx",
+  "arch": "Unet",
+  "encoder": "resnet34",
+  "lr": 0.0003,
+  "batch_size": 8,
+  "crop": 384,
+  "best_val_dice": 0.7595841884613037,
+  "best_val_epoch": 16,
+  "epochs_run": 24,
+  "test_dice": 0.7434592843055725,
+  "test_iou": 0.5995482802391052,
+  "test_loss": 0.3983200788497925,
+  "train_minutes": 10.1,
+  "mlflow_run_id": "850b3c9b240647a7819ac02dfd004edc",
+  "best_ckpt": "outputs/2/850b3c9b240647a7819ac02dfd004edc/checkpoints/epoch=16-step=595.ckpt"
+}

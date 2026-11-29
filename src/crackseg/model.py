@@ -14,13 +14,20 @@ class CrackSegModel(L.LightningModule):
         super().__init__()
         self.save_hyperparameters()                       # arch/encoder/lr trafią do checkpointu i logów
 
-        self.net = smp.create_model(arch, encoder_name=encoder, encoder_weights="imagenet",
+        smp_arch = {"DeepLabV3+": "DeepLabV3Plus"}.get(arch, arch)   # smp nie zna nazwy z plusem
+        self.net = smp.create_model(smp_arch, encoder_name=encoder, encoder_weights="imagenet",
                                     in_channels=3, classes=1)
         self.dice = smp.losses.DiceLoss(mode="binary", from_logits=True)   #strata Dice based on IoU
         self.bce = nn.BCEWithLogitsLoss() # strata Binarna entropia krzyżowa z logitów
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.net(x)
+        # FPN i DeepLabV3+ wymagają boków podzielnych przez 32 (UAV-CrackX ma 378x672); dopełniamy i przycinamy wynik.
+        # Robimy to dla WSZYSTKICH architektur, żeby porównanie było uczciwe.
+        h, w = x.shape[-2:]
+        pad_h, pad_w = (-h) % 32, (-w) % 32
+        if pad_h or pad_w:
+            x = nn.functional.pad(x, (0, pad_w, 0, pad_h), mode="reflect")
+        return self.net(x)[..., :h, :w]
 
     def training_step(self, batch, batch_idx):
         img, mask = batch
