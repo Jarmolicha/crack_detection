@@ -49,16 +49,22 @@ def dice_iou(pred: torch.Tensor, gt: torch.Tensor) -> tuple[float, float]:
 
 
 @torch.no_grad()
-def predict(model: CrackSegModel, ds: CrackDataset, device: str) -> list[dict]:
+def predict_one(model: CrackSegModel, ds: CrackDataset, i: int, device: str) -> dict:
+    img, gt = ds[i]
+    logits = model(img.unsqueeze(0).to(device))
+    pred = (logits.sigmoid() > 0.5).float().cpu()[0]
+    dice, iou = dice_iou(pred, gt)
+    return {"idx": i, "id": ds.split_samples_df.loc[i, "id"], "dice": dice, "iou": iou,
+            "_img": img, "_gt": gt[0].numpy(), "_pred": pred[0].numpy()}
+
+
+def evaluate(model: CrackSegModel, ds: CrackDataset, device: str) -> pd.DataFrame:
+    '''dice i IoU dla każdego obrazu; NIE trzyma obrazów w pamięci (DeepCrack test ma 1096 x 448x448)'''
     rows = []
     for i in range(len(ds)):
-        img, gt = ds[i]
-        logits = model(img.unsqueeze(0).to(device))
-        pred = (logits.sigmoid() > 0.5).float().cpu()[0]
-        dice, iou = dice_iou(pred, gt)
-        rows.append({"idx": i, "id": ds.split_samples_df.loc[i, "id"], "dice": dice, "iou": iou,
-                     "_img": img, "_gt": gt[0].numpy(), "_pred": pred[0].numpy()})
-    return rows
+        r = predict_one(model, ds, i, device)
+        rows.append({k: v for k, v in r.items() if not k.startswith("_")})
+    return pd.DataFrame(rows)
 
 
 def draw(rows: list[dict], title: str, path: Path) -> None:
@@ -99,18 +105,20 @@ def main() -> None:
     tag = f"{dataset}_{arch.replace('+', 'Plus')}"
 
     ds = CrackDataset(cfg["data"]["manifest"], cfg["data"]["data_dir"], args.split)   # bez augmentacji
-    rows = predict(model, ds, device)
+    df = evaluate(model, ds, device)
 
     out = Path(args.out)
     (out / "per_image").mkdir(parents=True, exist_ok=True)
-    df = pd.DataFrame([{k: v for k, v in r.items() if not k.startswith("_")} for r in rows])
     df[["id", "dice", "iou"]].to_csv(out / "per_image" / f"{tag}.csv", index=False)
     logger.info("%s: średni dice na %d obrazach = %.4f", tag, len(df), df["dice"].mean())
 
-    worst = sorted(rows, key=lambda r: r["dice"])[:args.n]
+    # obrazy liczymy ponownie tylko dla wybranych przykładów (oszczędność pamięci)
+    worst_idx = df.sort_values("dice").head(args.n)["idx"].tolist()
+    worst = [predict_one(model, ds, i, device) for i in worst_idx]
     draw(worst, f"{arch} na {dataset}: {args.n} najgorszych obrazów ({args.split})", out / "figures" / f"{tag}_worst.png")
     if args.ids:
-        picked = [r for r in rows if r["id"] in set(args.ids)]
+        picked_idx = df[df["id"].isin(args.ids)]["idx"].tolist()
+        picked = [predict_one(model, ds, i, device) for i in picked_idx]
         draw(picked, f"{arch} na {dataset}: wybrane obrazy", out / "figures" / f"{tag}_picked.png")
 
 

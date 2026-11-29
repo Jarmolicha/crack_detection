@@ -1,0 +1,7 @@
+dataset,arch,test_dice,test_iou,best_val_dice,best_val_epoch,epochs_run,train_minutes,batch_size,crop,lr
+deepcrack_subset,Unet,0.5217,0.4023,0.573,8,16,8.3,8,384,0.0003
+deepcrack_subset,FPN,0.5083,0.4016,0.5705,6,14,3.4,8,384,0.0003
+deepcrack_subset,DeepLabV3+,0.4718,0.3677,0.5359,7,15,4.8,8,384,0.0003
+uavcrackx,Unet,0.7435,0.5995,0.7596,16,24,10.1,8,384,0.0003
+uavcrackx,FPN,0.7283,0.5832,0.7511,21,29,7.0,8,384,0.0003
+uavcrackx,DeepLabV3+,0.7045,0.5591,0.7326,12,20,6.4,8,384,0.0003

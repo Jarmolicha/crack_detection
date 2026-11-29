@@ -1,0 +1,45 @@
+# === KONFIGURACJA 1 (ZAWĘŻONA): DeepCrack, 280 train / 60 val / 1096 test ===
+# Zawężone ze względu na czas treningu i dla równej liczby obrazów co UAV-CrackX (patrz KONTEKST_PROJEKTU.md).
+# Zbiór: Conglomerate Concrete Crack Detection (DeepCrack)
+# Celem jest trening na wysokiej rozdzielczości zdjęciach z bliska,
+# gdzie pęknięcia są idealnie wycinkowane i dobrze widoczne.
+# Hipoteza: wysokie metryki na teście, ale słaba generalizacja na dane z drona.
+
+seed: 42
+
+# argumenty CrackDataModule (crackseg/datamodule.py)
+data:
+  manifest: manifests/manifest_deepcrack_subset.csv
+  data_dir: data/raw/deepcrack
+  batch_size: 8
+  num_workers: 0
+  crop: 384
+
+# argumenty CrackSegModel (crackseg/model.py)
+model:
+  arch: Unet          # nadpisywane przy uruchamianiu dla każdej architektury
+  encoder: resnet34
+  lr: 3.0e-4
+
+# argumenty L.Trainer - przekazywane bezpośrednio przez **
+trainer:
+  max_epochs: 30
+  accelerator: auto
+  devices: 1
+  precision: 32
+  log_every_n_steps: 10
+  default_root_dir: outputs
+
+# czytane w train.py przy budowaniu ModelCheckpoint / EarlyStopping
+callbacks:
+  monitor: val/dice
+  mode: max
+  patience: 7
+  save_top_k: 1
+
+# czytane w train.py przy budowaniu MLFlowLogger
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experiment_name: crackseg
+  run_name: config1_deepcrack_subset_r34_crop384
+  log_model: false

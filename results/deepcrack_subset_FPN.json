@@ -1,0 +1,17 @@
+{
+  "dataset": "deepcrack_subset",
+  "arch": "FPN",
+  "encoder": "resnet34",
+  "lr": 0.0003,
+  "batch_size": 8,
+  "crop": 384,
+  "best_val_dice": 0.5704750418663025,
+  "best_val_epoch": 6,
+  "epochs_run": 14,
+  "test_dice": 0.508349597454071,
+  "test_iou": 0.40159767866134644,
+  "test_loss": 0.5605452656745911,
+  "train_minutes": 3.4,
+  "mlflow_run_id": "069dce2c943c4bc1b2fa4b68a55b3eb4",
+  "best_ckpt": "outputs/2/069dce2c943c4bc1b2fa4b68a55b3eb4/checkpoints/epoch=6-step=245.ckpt"
+}
