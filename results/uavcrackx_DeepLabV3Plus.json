@@ -1,0 +1,17 @@
+{
+  "dataset": "uavcrackx",
+  "arch": "DeepLabV3+",
+  "encoder": "resnet34",
+  "lr": 0.0003,
+  "batch_size": 8,
+  "crop": 384,
+  "best_val_dice": 0.7325684428215027,
+  "best_val_epoch": 12,
+  "epochs_run": 20,
+  "test_dice": 0.704533576965332,
+  "test_iou": 0.5590819716453552,
+  "test_loss": 0.44504886865615845,
+  "train_minutes": 6.4,
+  "mlflow_run_id": "9037716a668b4f57ada8dd2cd2bb6105",
+  "best_ckpt": "outputs/2/9037716a668b4f57ada8dd2cd2bb6105/checkpoints/epoch=12-step=455.ckpt"
+}

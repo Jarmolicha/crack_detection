@@ -1,0 +1,13 @@
+trained_on,arch,tested_on,test_dice,test_iou,n_images
+deepcrack_subset,DeepLabV3+,deepcrack_subset,0.4718,0.3677,1096
+deepcrack_subset,DeepLabV3+,uavcrackx,0.1039,0.0579,60
+deepcrack_subset,FPN,deepcrack_subset,0.5083,0.4016,1096
+deepcrack_subset,FPN,uavcrackx,0.0398,0.0215,60
+deepcrack_subset,Unet,deepcrack_subset,0.5217,0.4023,1096
+deepcrack_subset,Unet,uavcrackx,0.2355,0.1423,60
+uavcrackx,DeepLabV3+,deepcrack_subset,0.408,0.2903,1096
+uavcrackx,DeepLabV3+,uavcrackx,0.7045,0.5591,60
+uavcrackx,FPN,deepcrack_subset,0.3893,0.2753,1096
+uavcrackx,FPN,uavcrackx,0.7283,0.5832,60
+uavcrackx,Unet,deepcrack_subset,0.4131,0.2976,1096
+uavcrackx,Unet,uavcrackx,0.7435,0.5995,60

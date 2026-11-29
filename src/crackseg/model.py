@@ -45,8 +45,14 @@ class CrackSegModel(L.LightningModule):
 
         tp, fp, fn, tn = smp.metrics.get_stats(logits.sigmoid(), mask.long(), mode="binary", threshold=0.5)
         self.log(f"{stage}/loss", loss, on_epoch=True, prog_bar=True)
-        self.log(f"{stage}/dice", smp.metrics.f1_score(tp, fp, fn, tn, reduction="micro"), on_epoch=True, prog_bar=True)
-        self.log(f"{stage}/iou", smp.metrics.iou_score(tp, fp, fn, tn, reduction="micro"), on_epoch=True)
+        # Dice/IoU liczone ręcznie: obraz BEZ pęknięcia z pustą predykcją to 0/0 (NaN w smp), co zatruwa średnią z epoki
+        # i zatrzymuje early stopping (~14% obrazów DeepCrack ma pustą maskę). Konwencja: puste/puste = 1.0.
+        tp, fp, fn = tp.sum().float(), fp.sum().float(), fn.sum().float()
+        d_dice, d_iou = 2 * tp + fp + fn, tp + fp + fn
+        dice = torch.where(d_dice > 0, 2 * tp / d_dice.clamp(min=1), torch.ones_like(d_dice))
+        iou = torch.where(d_iou > 0, tp / d_iou.clamp(min=1), torch.ones_like(d_iou))
+        self.log(f"{stage}/dice", dice, on_epoch=True, prog_bar=True)
+        self.log(f"{stage}/iou", iou, on_epoch=True)
 
     def validation_step(self, batch, batch_idx):
         self._shared_eval(batch, "val")

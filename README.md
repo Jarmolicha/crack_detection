@@ -1,5 +1,8 @@
 # Crack Detection — Segmentacja pęknięć na nawierzchniach
 
+> **Przejmujesz pracę albo pracujesz z asystentem AI?** Najpierw przeczytaj [KONTEKST_PROJEKTU.md](KONTEKST_PROJEKTU.md):
+> stan prac, znalezione błędy, to, co już sprawdzono, i to, czego jeszcze brakuje.
+
 ## Cel projektu
 
 Celem projektu jest zbadanie, czy **jakość i charakterystyka danych treningowych mają większe znaczenie niż wybór architektury sieci neuronowej** w zadaniu segmentacji pęknięć na nawierzchniach drogowych i betonowych.
@@ -127,6 +130,11 @@ $env:PYTHONPATH='src'
 python -m crackseg.export_results
 # 2. najgorsze przykłady: obraz | maska | predykcja -> results/figures/, dice per obraz -> results/per_image/
 python -m crackseg.predict_figures configs/base.yaml --ckpt <ścieżka z pola best_ckpt w results/*.json>
+```
+
+```powershell
+# 3. gdy są wyniki od wszystkich: tabela + wykres porównawczy -> results/summary.csv, results/summary.png
+python -m crackseg.summarize_results
 ```
 
 Do gita dodajemy tylko `results/` (JSON, CSV, PNG). Checkpointy `.ckpt` (ok. 100 MB) wymieniamy poza gitem, np. przez wspólny dysk.

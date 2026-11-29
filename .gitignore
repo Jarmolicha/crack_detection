@@ -10,3 +10,4 @@ __pycache__/
 outputs/
 logs/
 mlflow.db
+~$*
